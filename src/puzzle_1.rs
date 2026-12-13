@@ -1,16 +1,13 @@
 use std::collections::HashMap;
+use std::hash::Hash;
 use std::fs;
 
 pub fn solution_1() {
     let item_id_input = fs::read_to_string("input/puzzle_1/input_1.txt")
         .expect("Should have been able to read the file");
 
-    let mut item_id_list = HashMap::new();
-
-    // lines() wäre auch möglioch gewesen
-    for id in item_id_input.split_terminator("\n") {
-        *item_id_list.entry(id).or_insert(0) += 1;
-    }
+    // lines() wäre auch möglioch gewesens
+    let item_id_list = count_occurrences(item_id_input.split_terminator("\n"));
 
     let mut count_vec: Vec<_> = item_id_list.iter().collect();
 
@@ -55,4 +52,16 @@ pub fn solution_2() {
             * count_vec[1].0.parse::<i32>().unwrap()
             * count_vec[2].0.parse::<i32>().unwrap()
     )
+}
+
+pub fn count_occurrences<I, T>(items: I) -> HashMap<T, usize>
+where
+    I: IntoIterator<Item = T>,
+    T: Eq + Hash,
+{
+    let mut counts = HashMap::new();
+    for item in items {
+        *counts.entry(item).or_insert(0) += 1;
+    }
+    counts
 }
